@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatBot IFPI – Protótipo Interativo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Light mode (default) */
+      --primary: #2F9E41;
+      --primary-dark: #248A35;
+      --primary-light: #E8F5E9;
+      --accent: #CD191E;
+      --accent-light: #FFEBEE;
+      --bg: #F5F7F5;
+      --bg-card: #FFFFFF;
+      --bg-input: #FFFFFF;
+      --text: #1A1A1A;
+      --text-secondary: #555555;
+      --text-muted: #888888;
+      --border: #E0E0E0;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+      --bot-bubble: #FFFFFF;
+      --user-bubble: #E8F5E9;
+      --sidebar-bg: #FFFFFF;
+      --nav-bg: #FFFFFF;
+      --success: #2F9E41;
+      --danger: #CD191E;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --transition: 0.25s ease;
+    }
+
+    [data-theme="dark"] {
+      --primary: #3CB54A;
+      --primary-dark: #2F9E41;
+      --primary-light: #1A2E1C;
+      --accent: #E53935;
+      --accent-light: #3A1C1C;
+      --bg: #121212;
+      --bg-card: #1E1E1E;
+      --bg-input: #2A2A2A;
+      --text: #F0F0F0;
+      --text-secondary: #B0B0B0;
+      --text-muted: #888888;
+      --border: #333333;
+      --shadow: 0 2px 12px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 30px rgba(0,0,0,0.5);
+      --bot-bubble: #252525;
+      --user-bubble: #1A2E1C;
+      --sidebar-bg: #1A1A1A;
+      --nav-bg: #1A1A1A;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background var(--transition), color var(--transition);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ========== LAYOUT ========== */
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Sidebar (desktop) */
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      margin-bottom: 28px;
+    }
+
+    .sidebar-logo .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .sidebar-logo .logo-text {
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .sidebar-logo .logo-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 15px;
+      transition: all var(--transition);
+      margin-bottom: 4px;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .nav-item:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .nav-item .icon {
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      transition: all var(--transition);
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--primary);
+    }
+
+    .theme-toggle .toggle-switch {
+      width: 44px;
+      height: 24px;
+      background: var(--border);
+      border-radius: 12px;
+      position: relative;
+      transition: background var(--transition);
+    }
+
+    [data-theme="dark"] .theme-toggle .toggle-switch {
+      background: var(--primary);
+    }
+
+    .theme-toggle .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform var(--transition);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    [data-theme="dark"] .theme-toggle .toggle-switch::after {
+      transform: translateX(20px);
+    }
+
+    /* Main content */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Top bar (mobile + desktop) */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--text);
+      padding: 4px;
+    }
+
+    .topbar-title {
+      font-weight: 600;
+      font-size: 17px;
+    }
+
+    .topbar-title span {
+      color: var(--primary);
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* ========== SCREENS ========== */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ----- CHAT SCREEN ----- */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      display: flex;
+      gap: 10px;
+      max-width: 85%;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.bot {
+      align-self: flex-start;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .message.user .avatar {
+      background: var(--text-secondary);
+    }
+
+    .bubble {
+      background: var(--bot-bubble);
+      padding: 12px 16px;
+      border-radius: 16px;
+      border-top-left-radius: 4px;
+      box-shadow: var(--shadow);
+      font-size: 14.5px;
+      line-height: 1.5;
+      transition: background var(--transition);
+    }
+
+    .message.user .bubble {
+      background: var(--user-bubble);
+      border-radius: 16px;
+      border-top-right-radius: 4px;
+      color: var(--text);
+    }
+
+    .bubble .time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-align: right;
+    }
+
+    .schedule-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-top: 8px;
+      font-size: 13.5px;
+    }
+
+    .schedule-card h4 {
+      color: var(--primary);
+      font-size: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .schedule-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .schedule-row:last-child {
+      border-bottom: none;
+    }
+
+    .schedule-row .label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .schedule-row .value {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .chat-input-area {
+      padding: 16px 20px;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .chat-input:focus {
+      border-color: var(--primary);
+    }
+
+    .chat-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: background var(--transition), transform 0.15s;
+    }
+
+    .send-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .send-btn:active {
+      transform: scale(0.95);
+    }
+
+    .typing-indicator {
+      display: none;
+      align-self: flex-start;
+      padding: 12px 16px;
+      background: var(--bot-bubble);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .typing-indicator.show {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      display: inline-block;
+      animation: typing 1.2s infinite;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* ----- FAQ SCREEN ----- */
+    .faq-header {
+      padding: 20px;
+      background: var(--primary);
+      color: white;
+    }
+
+    .faq-header h2 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .faq-header p {
+      font-size: 13.5px;
+      opacity: 0.9;
+    }
+
+    .faq-list {
+      padding: 16px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .faq-item {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: all var(--transition);
+      box-shadow: var(--shadow);
+    }
+
+    .faq-question {
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14.5px;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .faq-question:hover {
+      background: var(--primary-light);
+    }
+
+    .faq-question .arrow {
+      transition: transform var(--transition);
+      color: var(--primary);
+      font-size: 18px;
+    }
+
+    .faq-item.open .faq-question .arrow {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.35s ease;
+      padding: 0 16px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 200px;
+      padding: 0 16px 16px;
+    }
+
+    .faq-cta {
+      margin: 16px 20px;
+      padding: 16px;
+      background: var(--accent-light);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      text-align: center;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .faq-cta a {
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    /* ----- LOGIN SCREEN ----- */
+    .login-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      text-align: center;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .login-card .logo-big {
+      width: 64px;
+      height: 64px;
+      background: var(--primary);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: white;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .login-card h2 {
+      font-size: 22px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .login-card .subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-secondary);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .form-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background var(--transition);
+    }
+
+    .login-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .login-error {
+      display: none;
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .login-error.show {
+      display: block;
+    }
+
+    .forgot-link {
+      display: block;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    /* ----- ADMIN SCREEN ----- */
+    .admin-header {
+      padding: 16px 20px;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .admin-header h2 {
+      font-size: 18px;
+    }
+
+    .logout-btn {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    /* Upload zone */
+    .upload-zone {
+      margin: 16px 20px;
+      padding: 28px 20px;
+      border: 2px dashed var(--primary);
+      border-radius: var(--radius);
+      background: var(--primary-light);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary-dark);
+    }
+
+    .upload-zone:hover .upload-icon,
+    .upload-zone.dragover .upload-icon {
+      color: white;
+    }
+
+    .upload-zone .upload-icon {
+      font-size: 42px;
+      color: var(--primary);
+      margin-bottom: 10px;
+      transition: color var(--transition);
+    }
+
+    .upload-zone h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+      color: inherit;
+    }
+
+    .upload-zone p {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-bottom: 12px;
+    }
+
+    .upload-zone .formats {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-status {
+      display: none;
+      margin: 0 20px 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .upload-status.show {
+      display: flex;
+    }
+
+    .upload-status.success {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .upload-status.error {
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .admin-filters {
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .filter-select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .admin-list-header {
+      padding: 12px 20px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .admin-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 20px 20px;
+    }
+
+    .horario-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      transition: all var(--transition);
+    }
+
+    .horario-card:hover {
+      border-color: var(--primary);
+    }
+
+    .horario-info {
+      flex: 1;
+    }
+
+    .horario-info .turma {
+      font-weight: 600;
+      font-size: 14.5px;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .horario-info .details {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+
+    .horario-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: all var(--transition);
+    }
+
+    .action-btn.edit:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .action-btn.delete:hover {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-secondary {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+
+    .modal h3 {
+      margin-bottom: 20px;
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      border: none;
+    }
+
+    .btn-cancel {
+      background: var(--bg);
+      color: var(--text-secondary);
+      border: 1px solid var(--border) !important;
+    }
+
+    .btn-save {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Mobile bottom nav */
+    .bottom-nav {
+      display: none;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      justify-content: space-around;
+      position: sticky;
+      bottom: 0;
+      z-index: 50;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 16px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      cursor: pointer;
+      transition: color var(--transition);
+    }
+
+    .bottom-nav-item .icon {
+      font-size: 22px;
+    }
+
+    .bottom-nav-item.active {
+      color: var(--primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg-card);
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: -280px;
+        z-index: 90;
+        transition: left 0.3s ease;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .sidebar.open {
+        left: 0;
+      }
+
+      .menu-btn {
+        display: block;
+      }
+
+      .bottom-nav {
+        display: flex;
+      }
+
+      .message {
+        max-width: 92%;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .bottom-nav {
+        display: none !important;
+      }
+    }
+
+    /* Overlay for mobile sidebar */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 80;
+    }
+
+    .sidebar-overlay.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Desktop -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">IF</div>
+        <div>
+          <div class="logo-text">IFPI</div>
+          <span class="logo-sub">ChatBot Institucional</span>
+        </div>
+      </div>
+
+      <button class="nav-item active" data-screen="chat" onclick="navigate('chat')">
+        <span class="icon">💬</span> ChatBot
+      </button>
+      <button class="nav-item" data-screen="faq" onclick="navigate('faq')">
+        <span class="icon">❓</span> FAQ
+      </button>
+      <button class="nav-item" data-screen="login" onclick="navigate('login')" id="nav-admin">
+        <span class="icon">🔒</span> Admin
+      </button>
+      <button class="nav-item" data-screen="admin" onclick="navigate('admin')" id="nav-gestao" style="display:none;">
+        <span class="icon">📅</span> Gestão de Horários
+      </button>
+
+      <div class="sidebar-footer">
+        <div class="theme-toggle" onclick="toggleTheme()">
+          <span id="theme-label">🌙 Dark Mode</span>
+          <div class="toggle-switch"></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <!-- Main -->
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" onclick="openSidebar()">☰</button>
+          <div class="topbar-title">ChatBot <span>IFPI</span></div>
+        </div>
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          Online
+        </div>
+      </header>
+
+      <!-- ========== CHAT SCREEN ========== -->
+      <section class="screen active" id="screen-chat">
+        <div class="chat-messages" id="chat-messages">
+          <div class="message bot">
+            <div class="avatar">🤖</div>
+            <div class="bubble">
+              Olá! Sou o assistente virtual do <strong>IFPI</strong>. Pergunte sobre cursos, campi, horários de turmas ou qualquer informação institucional.
+              <div class="time">agora</div>
+            </div>
+          </div>
+        </div>
+        <div class="typing-indicator" id="typing">
+          <div class="typing-dots"><span></span><span></span><span></span></div>
+          Digitando...
+        </div>
+        <div class="chat-input-area">
+          <input type="text" class="chat-input" id="chat-input" placeholder="Digite sua pergunta sobre o IFPI..." onkeydown="if(event.key==='Enter') sendMessage()">
+          <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+      </section>
+
+      <!-- ========== FAQ SCREEN ========== -->
+      <section class="screen" id="screen-faq">
+        <div class="faq-header">
+          <h2>Perguntas Frequentes</h2>
+          <p>Encontre respostas rápidas. Não achou? Fale com o ChatBot!</p>
+        </div>
+        <div class="faq-list" id="faq-list">
+          <!-- filled by JS -->
+        </div>
+        <div class="faq-cta">
+          Ainda com dúvidas? <a onclick="navigate('chat')">Fale com o ChatBot →</a>
+        </div>
+      </section>
+
+      <!-- ========== LOGIN SCREEN ========== -->
+      <section class="screen" id="screen-login">
+        <div class="login-container">
+          <div class="login-card">
+            <div class="logo-big">IF</div>
+            <h2>Acesso do Administrador</h2>
+            <p class="subtitle">Gerencie os horários das turmas do IFPI</p>
+            <div class="login-error" id="login-error">Email ou senha incorretos. Use: admin@ifpi.edu.br / admin123</div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="login-email" placeholder="seu@email.com" value="admin@ifpi.edu.br">
+            </div>
+            <div class="form-group">
+              <label>Senha</label>
+              <input type="password" id="login-password" placeholder="Digite sua senha" value="admin123">
+            </div>
+            <button class="login-btn" onclick="doLogin()">Entrar</button>
+            <a class="forgot-link" onclick="showToast('Funcionalidade simulada')">Esqueci minha senha</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== ADMIN SCREEN ========== -->
+      <section class="screen" id="screen-admin">
+        <div class="admin-header">
+          <h2>📅 Gestão de Horários</h2>
+          <button class="logout-btn" onclick="doLogout()">Sair</button>
+        </div>
+
+        <!-- Upload principal: forma de cadastrar horários -->
+        <div class="upload-zone" id="upload-zone">
+          <div class="upload-icon">📁</div>
+          <h3>Enviar arquivo de horários</h3>
+          <p>Arraste e solte ou clique para selecionar o arquivo</p>
+          <div class="formats">Formatos aceitos: .xlsx, .xls, .csv</div>
+          <input type="file" id="file-input" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" onchange="handleFileUpload(event)">
+        </div>
+
+        <div class="upload-status" id="upload-status"></div>
+
+        <div class="admin-filters">
+          <select class="filter-select" id="filter-campus">
+            <option>Todos os campi</option>
+            <option>Paulistana</option>
+            <option>Teresina Central</option>
+            <option>Picos</option>
+          </select>
+          <select class="filter-select">
+            <option>2026.1</option>
+            <option>2025.2</option>
+          </select>
+          <select class="filter-select">
+            <option>Todas as turmas</option>
+            <option>INFO2026-1</option>
+            <option>ADM2026-1</option>
+          </select>
+          <button class="btn-secondary" onclick="openModal()" title="Adicionar manualmente">
+            ＋ Manual
+          </button>
+        </div>
+
+        <div class="admin-list-header">
+          <span id="horarios-count">0 horários cadastrados</span>
+          <button class="btn-secondary" onclick="clearAllHorarios()" style="font-size:12px;">Limpar todos</button>
+        </div>
+
+        <div class="admin-list" id="admin-list">
+          <!-- filled by JS -->
+        </div>
+      </section>
+
+      <!-- Mobile Bottom Nav -->
+      <nav class="bottom-nav" id="bottom-nav">
+        <button class="bottom-nav-item active" data-screen="chat" onclick="navigate('chat')">
+          <span class="icon">💬</span>
+          Chat
+        </button>
+        <button class="bottom-nav-item" data-screen="faq" onclick="navigate('faq')">
+          <span class="icon">❓</span>
+          FAQ
+        </button>
+        <button class="bottom-nav-item" data-screen="login" onclick="navigate('login')" id="bottom-admin">
+          <span class="icon">🔒</span>
+          Admin
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Modal Novo/Editar Horário -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h3 id="modal-title">Novo Horário</h3>
+      <div class="form-group">
+        <label>Turma</label>
+        <input type="text" id="m-turma" placeholder="Ex: INFO2026-1">
+      </div>
+      <div class="form-group">
+        <label>Disciplina</label>
+        <input type="text" id="m-disciplina" placeholder="Ex: Banco de Dados">
+      </div>
+      <div class="form-group">
+        <label>Professor</label>
+        <input type="text" id="m-professor" placeholder="Ex: Maria Silva">
+      </div>
+      <div class="form-group">
+        <label>Sala</label>
+        <input type="text" id="m-sala" placeholder="Ex: Lab 01">
+      </div>
+      <div class="form-group">
+        <label>Dia da Semana</label>
+        <select class="filter-select" id="m-dia" style="width:100%;">
+          <option>Segunda-feira</option>
+          <option>Terça-feira</option>
+          <option>Quarta-feira</option>
+          <option>Quinta-feira</option>
+          <option>Sexta-feira</option>
+          <option>Sábado</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Horário (início - fim)</label>
+        <input type="text" id="m-horario" placeholder="Ex: 07:30 - 09:10">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+        <button class="btn-save" onclick="saveHorario()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ========== STATE ==========
+    let isAdmin = false;
+    let editingId = null;
+    // Começa vazio: o ADM cadastra enviando o arquivo de horários
+    let horarios = [];
+
+    const faqData = [
+      { q: 'Como faço matrícula?', a: 'O processo de matrícula é online, pelo Portal do Estudante. Acompanhe o e-mail e o portal para prazos e documentos necessários conforme o edital do processo seletivo.' },
+      { q: 'Quais são os campi do IFPI?', a: 'O IFPI possui diversos campi espalhados pelo Piauí, incluindo Teresina Central, Paulistana, Picos, Parnaíba, Floriano, entre outros. Consulte a lista completa no site oficial.' },
+      { q: 'Como consultar horários de aulas?', a: 'Basta perguntar ao ChatBot! Exemplo: "Qual o horário da turma INFO2026-1 na segunda-feira?" ou "Horário do professor João Silva". As informações vêm do banco de dados interno.' },
+      { q: 'Documentos necessários para ingresso', a: 'Geralmente: RG, CPF, foto 3x4, comprovante de residência e histórico escolar. A lista completa está no Edital do processo seletivo vigente.' },
+      { q: 'O IFPI oferece cursos EAD?', a: 'Sim, o IFPI oferece cursos na modalidade a distância em diversas áreas. Consulte o site oficial ou pergunte ao ChatBot sobre cursos específicos.' },
+      { q: 'Como solicitar documentos e certificados?', a: 'Solicitações de documentos acadêmicos podem ser feitas pelo Portal do Estudante ou diretamente na secretaria do campus.' },
+    ];
+
+    // Simulated bot responses
+    const botResponses = {
+      default: 'Com base nas informações do site oficial do IFPI, posso te ajudar com isso. Poderia detalhar um pouco mais a pergunta? Ou consulte a aba FAQ para respostas rápidas.',
+      horario: null, // special
+      curso: 'O IFPI oferece diversos cursos técnicos (presenciais e a distância) e de graduação. Alguns exemplos: Informática, Administração, Enfermagem, Mecânica, Agropecuária, entre outros. Deseja saber sobre um campus específico?',
+      matricula: 'A matrícula é realizada online pelo Portal do Estudante após a aprovação no processo seletivo. Fique atento aos prazos divulgados no site oficial do IFPI e no edital.',
+      campus: 'O IFPI é multicampi e está presente em várias cidades do Piauí. Os principais são: Teresina Central, Teresina Zona Sul, Paulistana, Picos, Parnaíba, Floriano, São Raimundo Nonato, entre outros.',
+      insuficiente: 'Desculpe, não encontrei informações suficientes na fonte oficial do IFPI para responder com segurança a essa pergunta. Recomendo consultar diretamente o site ifpi.edu.br ou o campus de interesse.',
+    };
+
+    // ========== THEME ==========
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('theme-label').textContent = next === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+      localStorage.setItem('ifpi-theme', next);
+    }
+
+    // Load saved theme
+    (function() {
+      const saved = localStorage.getItem('ifpi-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', saved);
+      document.getElementById('theme-label').textContent = saved === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+    })();
+
+    // ========== NAVIGATION ==========
+    function navigate(screen) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + screen).classList.add('active');
+
+      document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.screen === screen);
+      });
+
+      // Special handling for admin
+      if (screen === 'admin' && !isAdmin) {
+        navigate('login');
+        return;
+      }
+
+      closeSidebar();
+      if (screen === 'admin') renderHorarios();
+      if (screen === 'faq') renderFAQ();
+    }
+
+    function openSidebar() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebar-overlay').classList.add('show');
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-overlay').classList.remove('show');
+    }
+
+    // ========== CHAT ==========
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendMessage(text, 'user');
+      input.value = '';
+
+      // Show typing
+      const typing = document.getElementById('typing');
+      typing.classList.add('show');
+      scrollChat();
+
+      setTimeout(() => {
+        typing.classList.remove('show');
+        const response = getBotResponse(text);
+        appendMessage(response, 'bot');
+      }, 900 + Math.random() * 600);
+    }
+
+    function appendMessage(content, type) {
+      const container = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = `message ${type}`;
+
+      const now = new Date();
+      const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+
+      if (typeof content === 'object' && content.type === 'schedule') {
+        div.innerHTML = `
+          <div class="avatar">🤖</div>
+          <div class="bubble">
+            Encontrei o horário solicitado:
+            <div class="schedule-card">
+              <h4>📅 Horário da Turma</h4>
+              <div class="schedule-row"><span class="label">Dia</span><span class="value">${content.dia}</span></div>
+              <div class="schedule-row"><span class="label">Disciplina</span><span class="value">${content.disciplina}</span></div>
+              <div class="schedule-row"><span class="label">Professor</span><span class="value">${content.professor}</span></div>
+              <div class="schedule-row"><span class="label">Sala</span><span class="value">${content.sala}</span></div>
+              <div class="schedule-row"><span class="label">Horário</span><span class="value">${content.horario}</span></div>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:8px;">Fonte: banco de dados interno do Sistema</div>
+            <div class="time">${time}</div>
+          </div>
+        `;
+      } else {
+        div.innerHTML = `
+          <div class="avatar">${type === 'bot' ? '🤖' : '👤'}</div>
+          <div class="bubble">
+            ${content}
+            <div class="time">${time}</div>
+          </div>
+        `;
+      }
+
+      container.appendChild(div);
+      scrollChat();
+    }
+
+    function scrollChat() {
+      const el = document.getElementById('chat-messages');
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function getBotResponse(text) {
+      const lower = text.toLowerCase();
+
+      // Schedule detection
+      if (lower.includes('horário') || lower.includes('horario') || lower.includes('aula')) {
+        if (horarios.length === 0) {
+          return 'Ainda não há horários cadastrados no sistema. O Administrador precisa enviar o arquivo de horários para que eu possa responder a esse tipo de consulta.';
+        }
+        // Try to find a matching horario
+        const match = horarios.find(h => 
+          lower.includes(h.turma.toLowerCase()) || 
+          lower.includes(h.disciplina.toLowerCase().split(' ')[0]) ||
+          lower.includes(h.professor.toLowerCase().split(' ')[0])
+        ) || horarios[0];
+
+        return {
+          type: 'schedule',
+          dia: match.dia,
+          disciplina: match.disciplina,
+          professor: match.professor,
+          sala: match.sala,
+          horario: match.horario
+        };
+      }
+
+      if (lower.includes('curso') || lower.includes('técnico') || lower.includes('tecnico')) return botResponses.curso;
+      if (lower.includes('matrícula') || lower.includes('matricula') || lower.includes('ingresso')) return botResponses.matricula;
+      if (lower.includes('campus') || lower.includes('campi') || lower.includes('onde fica')) return botResponses.campus;
+      if (lower.includes('documento') || lower.includes('certificado')) return faqData[5].a;
+      if (lower.includes('invent') || lower.includes('não sei') || lower.includes('aleatório')) return botResponses.insuficiente;
+
+      return botResponses.default;
+    }
+
+    // Quick demo messages on load suggestion
+    function addQuickSuggestions() {
+      // optional
+    }
+
+    // ========== FAQ ==========
+    function renderFAQ() {
+      const list = document.getElementById('faq-list');
+      list.innerHTML = faqData.map((item, i) => `
+        <div class="faq-item" id="faq-${i}">
+          <div class="faq-question" onclick="toggleFAQ(${i})">
+            ${item.q}
+            <span class="arrow">▾</span>
+          </div>
+          <div class="faq-answer">${item.a}</div>
+        </div>
+      `).join('');
+    }
+
+    function toggleFAQ(i) {
+      const item = document.getElementById('faq-' + i);
+      item.classList.toggle('open');
+    }
+
+    // ========== LOGIN / ADMIN ==========
+    function doLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-password').value;
+
+      if (email === 'admin@ifpi.edu.br' && pass === 'admin123') {
+        isAdmin = true;
+        document.getElementById('login-error').classList.remove('show');
+        document.getElementById('nav-admin').style.display = 'none';
+        document.getElementById('nav-gestao').style.display = 'flex';
+        document.getElementById('bottom-admin').innerHTML = '<span class="icon">📅</span>Gestão';
+        document.getElementById('bottom-admin').dataset.screen = 'admin';
+        showToast('Login realizado com sucesso!');
+        navigate('admin');
+      } else {
+        document.getElementById('login-error').classList.add('show');
+      }
+    }
+
+    function doLogout() {
+      isAdmin = false;
+      document.getElementById('nav-admin').style.display = 'flex';
+      document.getElementById('nav-gestao').style.display = 'none';
+      document.getElementById('bottom-admin').innerHTML = '<span class="icon">🔒</span>Admin';
+      document.getElementById('bottom-admin').dataset.screen = 'login';
+      showToast('Sessão encerrada');
+      navigate('chat');
+    }
+
+    function renderHorarios() {
+      const list = document.getElementById('admin-list');
+      const countEl = document.getElementById('horarios-count');
+      if (countEl) countEl.textContent = `${horarios.length} horário(s) cadastrado(s)`;
+
+      if (horarios.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">📂</div>
+            <p>Nenhum horário cadastrado ainda.</p>
+            <p style="margin-top:8px;font-size:13px;">Envie um arquivo (.xlsx, .csv) acima para começar.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = horarios.map(h => `
+        <div class="horario-card">
+          <div class="horario-info">
+            <div class="turma">${h.turma}</div>
+            <div class="details">
+              <span>📚 ${h.disciplina}</span>
+              <span>👤 ${h.professor}</span>
+              <span>🚪 ${h.sala}</span>
+              <span>📅 ${h.dia}</span>
+              <span>🕐 ${h.horario}</span>
+            </div>
+          </div>
+          <div class="horario-actions">
+            <button class="action-btn edit" onclick="editHorario(${h.id})" title="Editar">✏️</button>
+            <button class="action-btn delete" onclick="deleteHorario(${h.id})" title="Excluir">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ========== FILE UPLOAD (forma principal de cadastrar horários) ==========
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      processFile(file);
+      event.target.value = ''; // reset
+    }
+
+    function processFile(file) {
+      const status = document.getElementById('upload-status');
+      const validTypes = [
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/vnd.ms-excel',
+        'text/csv',
+        'application/csv'
+      ];
+      const validExt = ['.xlsx', '.xls', '.csv'];
+      const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+
+      if (!validExt.includes(ext) && !validTypes.includes(file.type)) {
+        status.className = 'upload-status show error';
+        status.innerHTML = '❌ Formato inválido. Use apenas .xlsx, .xls ou .csv';
+        setTimeout(() => status.classList.remove('show'), 4000);
+        return;
+      }
+
+      // Simulação de processamento (no protótipo real integraria com backend/n8n)
+      status.className = 'upload-status show success';
+      status.innerHTML = `⏳ Processando <strong>${file.name}</strong> (${(file.size/1024).toFixed(1)} KB)...`;
+
+      setTimeout(() => {
+        // Dados simulados vindos do "arquivo"
+        const novosDoArquivo = [
+          { id: Date.now()+1, turma: 'INFO2026-1', disciplina: 'Banco de Dados', professor: 'Fernanda Alves', sala: 'Lab. Informática 01', dia: 'Segunda-feira', horario: '07:30 - 09:10' },
+          { id: Date.now()+2, turma: 'INFO2026-1', disciplina: 'Programação Web', professor: 'João Silva', sala: 'Lab. Informática 03', dia: 'Terça-feira', horario: '09:20 - 11:00' },
+          { id: Date.now()+3, turma: 'ADM2026-1', disciplina: 'Gestão de Pessoas', professor: 'Ana Costa', sala: 'Sala 103', dia: 'Quarta-feira', horario: '14:00 - 15:40' },
+          { id: Date.now()+4, turma: 'ELE2026-2', disciplina: 'Circuitos Elétricos', professor: 'Carlos Souza', sala: 'Lab. Eletrônica', dia: 'Quinta-feira', horario: '08:00 - 09:40' },
+          { id: Date.now()+5, turma: 'MEC2026-2', disciplina: 'Mecânica dos Materiais', professor: 'Ricardo Lima', sala: 'Sala 301', dia: 'Sexta-feira', horario: '10:00 - 11:40' },
+        ];
+
+        // Substitui ou adiciona (aqui substituímos para simular importação completa)
+        horarios = novosDoArquivo;
+        renderHorarios();
+
+        status.className = 'upload-status show success';
+        status.innerHTML = `✅ Arquivo <strong>${file.name}</strong> importado com sucesso! ${novosDoArquivo.length} horários carregados.`;
+        showToast(`${novosDoArquivo.length} horários importados do arquivo`);
+
+        setTimeout(() => status.classList.remove('show'), 5000);
+      }, 1200);
+    }
+
+    // Drag and drop
+    (function setupDragDrop() {
+      const zone = document.getElementById('upload-zone');
+      if (!zone) return;
+
+      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(ev => {
+        zone.addEventListener(ev, e => {
+          e.preventDefault();
+          e.stopPropagation();
+        });
+      });
+
+      zone.addEventListener('dragover', () => zone.classList.add('dragover'));
+      zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+      zone.addEventListener('drop', e => {
+        zone.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file) processFile(file);
+      });
+    })();
+
+    function clearAllHorarios() {
+      if (horarios.length === 0) return;
+      if (confirm('Tem certeza que deseja remover todos os horários cadastrados?')) {
+        horarios = [];
+        renderHorarios();
+        showToast('Todos os horários foram removidos');
+      }
+    }
+
+    function openModal(id = null) {
+      editingId = id;
+      document.getElementById('modal-title').textContent = id ? 'Editar Horário' : 'Adicionar Horário Manualmente';
+      if (id) {
+        const h = horarios.find(x => x.id === id);
+        document.getElementById('m-turma').value = h.turma;
+        document.getElementById('m-disciplina').value = h.disciplina;
+        document.getElementById('m-professor').value = h.professor;
+        document.getElementById('m-sala').value = h.sala;
+        document.getElementById('m-dia').value = h.dia;
+        document.getElementById('m-horario').value = h.horario;
+      } else {
+        document.getElementById('m-turma').value = '';
+        document.getElementById('m-disciplina').value = '';
+        document.getElementById('m-professor').value = '';
+        document.getElementById('m-sala').value = '';
+        document.getElementById('m-dia').value = 'Segunda-feira';
+        document.getElementById('m-horario').value = '';
+      }
+      document.getElementById('modal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('show');
+      editingId = null;
+    }
+
+    function saveHorario() {
+      const data = {
+        turma: document.getElementById('m-turma').value.trim(),
+        disciplina: document.getElementById('m-disciplina').value.trim(),
+        professor: document.getElementById('m-professor').value.trim(),
+        sala: document.getElementById('m-sala').value.trim(),
+        dia: document.getElementById('m-dia').value,
+        horario: document.getElementById('m-horario').value.trim(),
+      };
+
+      if (!data.turma || !data.disciplina || !data.professor) {
+        showToast('Preencha pelo menos Turma, Disciplina e Professor');
+        return;
+      }
+
+      if (editingId) {
+        const idx = horarios.findIndex(h => h.id === editingId);
+        horarios[idx] = { ...horarios[idx], ...data };
+        showToast('Horário atualizado!');
+      } else {
+        data.id = Date.now();
+        horarios.push(data);
+        showToast('Horário adicionado manualmente!');
+      }
+
+      closeModal();
+      renderHorarios();
+    }
+
+    function editHorario(id) {
+      openModal(id);
+    }
+
+    function deleteHorario(id) {
+      if (confirm('Tem certeza que deseja excluir este horário?')) {
+        horarios = horarios.filter(h => h.id !== id);
+        renderHorarios();
+        showToast('Horário excluído');
+      }
+    }
+
+    // ========== TOAST ==========
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // ========== INIT ==========
+    renderFAQ();
+    renderHorarios();
+
+    // Demo: suggest asking about schedule
+    setTimeout(() => {
+      // optional welcome tip
+    }, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+# Documentação — Conexão entre o aplicativo Flutter e o n8n via USB
+
+## 1. Objetivo
+
+Este documento descreve como configurar a comunicação entre o aplicativo Flutter executado em um celular Android e o servidor n8n executado localmente em um computador Windows.
+
+A conexão utiliza um cabo USB e o recurso `adb reverse`, permitindo que o celular acesse o servidor local do computador sem precisar utilizar o endereço IP da máquina ou liberar a porta do n8n na rede Wi-Fi.
+
+## 2. Como funciona a conexão
+
+A comunicação segue este fluxo:
+
+1. O aplicativo Flutter envia uma requisição HTTP para `127.0.0.1:5678`.
+2. O Android encaminha essa requisição para o computador por meio do ADB Reverse.
+3. O computador recebe a requisição na porta 5678, onde o n8n está em execução.
+4. O n8n processa a requisição no workflow configurado e retorna a resposta ao aplicativo.
+
+**Endereço utilizado pelo aplicativo:**
+
+`http://127.0.0.1:5678`
+
+O endereço `127.0.0.1` representa o próprio dispositivo em que é utilizado. O `adb reverse` faz o encaminhamento da porta para o computador.
+
+## 3. Pré-requisitos
+
+Antes de configurar a conexão, verifique se os seguintes requisitos foram atendidos:
+
+- [ ] Computador com Windows.
+- [ ] Android SDK Platform-Tools instalado, contendo o executável `adb.exe`.
+- [ ] Celular Android com opções de desenvolvedor e depuração USB habilitadas.
+- [ ] Cabo USB que permita transferência de dados.
+- [ ] Drivers USB instalados no Windows, se necessários para reconhecer o dispositivo.
+- [ ] n8n instalado e funcionando no computador.
+- [ ] Workflow do n8n configurado para receber as requisições do aplicativo.
+- [ ] Projeto Flutter configurado e executável no celular.
+
+## 4. Configuração inicial do celular
+
+Esta etapa normalmente precisa ser realizada apenas uma vez por dispositivo.
+
+### 4.1. Ativar as opções de desenvolvedor
+
+1. Abra as configurações do celular.
+2. Entre na seção **Sobre o telefone**.
+3. Localize a versão do sistema ou o número da compilação.
+4. Toque repetidamente nessa opção até que o sistema confirme a ativação do modo desenvolvedor.
+
+Os nomes e a localização das opções podem variar conforme o fabricante e a versão do Android.
+
+### 4.2. Habilitar a depuração USB
+
+1. Acesse as opções de desenvolvedor.
+2. Ative **Depuração USB**.
+3. Conecte o celular ao computador com o cabo USB.
+4. Caso apareça uma solicitação de autorização para depuração USB, confira o computador e autorize a conexão.
+
+Não autorize a depuração USB em computadores desconhecidos.
+
+## 5. Verificar o ADB no computador
+
+Abra o PowerShell e execute o comando abaixo, ajustando o caminho caso o Android SDK esteja instalado em outro diretório:
+
+```powershell
+& "C:\Android\Sdk\platform-tools\adb.exe" devices
+```
+
+O dispositivo deverá aparecer na lista com o estado `device`, por exemplo:
+
+```text
+List of devices attached
+XXXXXXXX    device
+```
+
+Se aparecer `unauthorized`, desbloqueie o celular e aceite a solicitação de autorização.
+
+Se a lista estiver vazia, verifique o cabo USB, a depuração USB, os drivers e a instalação do ADB.
+
+## 6. Iniciar o servidor n8n
+
+O n8n precisa estar em execução no computador para que o aplicativo consiga se comunicar com ele.
+
+O projeto disponibiliza um arquivo `.bat` para facilitar a inicialização do servidor.
+
+### 6.1. Arquivo de inicialização
+
+Recomenda-se manter o arquivo na documentação do projeto, por exemplo:
+
+`docs/iniciar-n8n.bat`
+
+Conteúdo sugerido:
+
+```bat
+@echo off
+echo Configurando variaveis de ambiente para o n8n...
+
+set "NODE_FUNCTION_ALLOW_EXTERNAL=cheerio"
+
+echo Iniciando o n8n...
+n8n
+
+pause
+```
+
+A variável `NODE_FUNCTION_ALLOW_EXTERNAL=cheerio` permite o uso do pacote `cheerio` em contextos do n8n que aceitem módulos externos, desde que o pacote esteja instalado e disponível no ambiente utilizado.
+
+O arquivo não define `N8N_SECURE_COOKIE=false` por padrão. Essa variável deve ser utilizada somente quando houver uma necessidade específica e conhecida, considerando os riscos de segurança.
+
+### 6.2. Executar o arquivo
+
+1. Abra o arquivo `iniciar-n8n.bat` com um duplo clique ou execute-o pelo terminal.
+2. Aguarde a inicialização do n8n.
+3. Verifique se o servidor está acessível no próprio computador por meio de `http://localhost:5678`.
+4. Mantenha a janela do terminal aberta enquanto utilizar o aplicativo.
+
+Se o comando `n8n` não for reconhecido, será necessário verificar a instalação, o PATH do Windows ou o ambiente utilizado para executar o n8n.
+
+## 7. Configurar o encaminhamento de porta USB
+
+Com o celular conectado, autorizado e com o n8n em execução, execute no PowerShell:
+
+```powershell
+& "C:\Android\Sdk\platform-tools\adb.exe" reverse tcp:5678 tcp:5678
+```
+
+Esse comando encaminha a porta 5678 do celular para a porta 5678 do computador.
+
+### 7.1. Confirmar a configuração
+
+Execute:
+
+```powershell
+& "C:\Android\Sdk\platform-tools\adb.exe" reverse --list
+```
+
+A saída deverá conter um encaminhamento correspondente a `tcp:5678`, como:
+
+```text
+UsbFfs tcp:5678 tcp:5678
+```
+
+A apresentação exata pode variar conforme a versão do ADB.
+
+**Importante:** se o cabo for desconectado, o celular reiniciar ou o encaminhamento deixar de existir, execute novamente o comando `adb reverse`.
+
+## 8. Procedimento de execução diária
+
+Para utilizar o projeto, siga esta ordem:
+
+1. Conecte o celular ao computador por USB.
+2. Desbloqueie o celular e autorize a depuração USB, caso seja solicitado.
+3. Inicie o n8n com o arquivo `.bat`.
+4. Verifique se o ADB reconhece o celular.
+5. Execute o comando `adb reverse tcp:5678 tcp:5678`.
+6. Confirme o encaminhamento com `adb reverse --list`.
+7. Execute o aplicativo Flutter no celular.
+8. Realize uma operação que acione o webhook e confirme se a resposta é recebida corretamente.
+
+## 9. Solução de problemas
+
+| Problema | Possíveis causas e soluções |
+|---|---|
+| O ADB não reconhece o celular | Verifique o cabo, a depuração USB, a autorização e os drivers. |
+| O dispositivo aparece como `unauthorized` | Desbloqueie o celular e autorize o computador. |
+| O comando `adb` não é reconhecido | Utilize o caminho completo de `adb.exe` ou configure o PATH. |
+| O n8n não abre no computador | Verifique se o servidor está em execução e se a porta 5678 está disponível. |
+| O encaminhamento USB não aparece | Execute novamente `adb reverse tcp:5678 tcp:5678`. |
+| O aplicativo apresenta erro de conexão | Confira o endereço `127.0.0.1`, a porta, o estado do n8n e o encaminhamento ADB. |
+| O n8n retorna erro HTTP 404 | Verifique o caminho do webhook, o método HTTP e se está utilizando a URL de teste ou de produção correta. |
+| O n8n retorna erro HTTP 500 | Consulte a execução do workflow e os registros do servidor para identificar a etapa que falhou. |
+| O Android bloqueia a requisição HTTP | Confira as políticas de segurança de rede do aplicativo e evite liberar HTTP globalmente em produção. |
+| O aplicativo recebe uma resposta inesperada | Verifique o formato do JSON enviado, o formato da resposta e o tratamento de erros no Flutter. |
+
+## 10. Segurança
+
+- Não é necessário liberar a porta 5678 no Firewall do Windows para utilizar o encaminhamento USB descrito neste documento.
+- Não mantenha regras temporárias de entrada no firewall criadas apenas para testes de conexão pela rede.
+- Evite utilizar `N8N_SECURE_COOKIE=false` como padrão. Essa configuração pode reduzir a proteção da sessão quando o n8n é acessado por HTTP.
+- Não compartilhe credenciais, tokens, senhas ou arquivos `.env` com valores secretos em repositórios públicos.
+- Não exponha o painel administrativo do n8n à rede sem avaliar autenticação, HTTPS e as regras de acesso.
+- Utilize essa configuração como ambiente de desenvolvimento. Para disponibilizar o aplicativo a outros usuários, planeje uma implantação com comunicação protegida e acesso controlado ao backend.
+
+## 12. Checklist de validação
+
+Antes de considerar a configuração concluída, confirme:
+
+- [ ] O n8n inicia corretamente pelo arquivo `.bat`.
+- [ ] O celular é reconhecido pelo ADB.
+- [ ] A depuração USB está autorizada.
+- [ ] O encaminhamento da porta 5678 está ativo.
+- [ ] O aplicativo utiliza o endereço local e o caminho corretos do webhook.
+- [ ] O workflow recebe a requisição e retorna a resposta esperada.
+- [ ] A equipe consegue reproduzir a configuração seguindo este documento.
+- [ ] Nenhuma regra temporária desnecessária do firewall permanece habilitada.
+
+**Observação:** o encaminhamento USB é uma configuração de desenvolvimento por computador e dispositivo. Cada integrante deverá configurar seu próprio ambiente, ajustar caminhos locais e verificar se possui as dependências necessárias.

@@ -1,0 +1,37 @@
+===========================================
+  COMANDOS FLUTTER - RODAR APP
+===========================================
+
+--- WEB (navegador) ---
+
+# Rodar no Edge (recomendado no seu caso)
+flutter run -d edge
+
+# Rodar no Chrome (se estiver configurado)
+flutter run -d chrome
+
+# Rodar como servidor (abre em qualquer navegador)
+flutter run -d web-server
+
+
+--- CELULAR (Android / iOS) ---
+
+# Rodar no celular conectado (detecta automaticamente)
+flutter run
+
+# Ver quais dispositivos estão conectados
+flutter devices
+
+
+--- DICAS ÚTEIS ---
+
+# Limpar e rodar de novo (quando der problema)
+flutter clean
+flutter pub get
+flutter run -d edge
+
+# Rodar em modo release (mais rápido / final)
+flutter run -d edge --release
+flutter run --release
+
+===========================================
