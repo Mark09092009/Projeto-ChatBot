@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart'
 ///   options: DefaultFirebaseOptions.currentPlatform,
 /// );
 /// ```
+
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
@@ -41,48 +42,48 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDTQBgLt1rwG8vNlN1Q9iKiCF_lbhDOA7g',
-    appId: '1:256035028671:web:11e4f8ee3b02e6fc23500a',
-    messagingSenderId: '256035028671',
-    projectId: 'chatbotifpi1',
-    authDomain: 'chatbotifpi1.firebaseapp.com',
-    storageBucket: 'chatbotifpi1.firebasestorage.app',
-    measurementId: 'G-XZ1032Y1C2',
+    apiKey: 'AIzaSyDl-I27FXbuEEnS10rd1ytdUXdwWX4BBz8',
+    appId: '1:686450330676:web:1d806a845bbf9d36fece61',
+    messagingSenderId: '686450330676',
+    projectId: 'nexifpi',
+    authDomain: 'nexifpi.firebaseapp.com',
+    storageBucket: 'nexifpi.firebasestorage.app',
+    measurementId: 'G-K6148LSHGK',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDsJl0GmYX8qZPZSX4930c45B9AHfXjKdM',
-    appId: '1:256035028671:android:d8751055eef54e1f23500a',
-    messagingSenderId: '256035028671',
-    projectId: 'chatbotifpi1',
-    storageBucket: 'chatbotifpi1.firebasestorage.app',
+    apiKey: 'AIzaSyBmkdB_a54nCbWjy70PXKU5ZpQh9FeBgcE',
+    appId: '1:686450330676:android:e99914022d2984d5fece61',
+    messagingSenderId: '686450330676',
+    projectId: 'nexifpi',
+    storageBucket: 'nexifpi.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyD_Qv3hsNgeT9jxrMkfvpgySn3CfOEIhOc',
-    appId: '1:256035028671:ios:d6a6b31695d3fd2a23500a',
-    messagingSenderId: '256035028671',
-    projectId: 'chatbotifpi1',
-    storageBucket: 'chatbotifpi1.firebasestorage.app',
+    apiKey: 'AIzaSyDiw2yYQKtL0vsks-tGpJ5tOn8Yw-1-bNY',
+    appId: '1:686450330676:ios:54b1b45faf53054efece61',
+    messagingSenderId: '686450330676',
+    projectId: 'nexifpi',
+    storageBucket: 'nexifpi.firebasestorage.app',
     iosBundleId: 'com.example.flutterApplication1',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyD_Qv3hsNgeT9jxrMkfvpgySn3CfOEIhOc',
-    appId: '1:256035028671:ios:d6a6b31695d3fd2a23500a',
-    messagingSenderId: '256035028671',
-    projectId: 'chatbotifpi1',
-    storageBucket: 'chatbotifpi1.firebasestorage.app',
+    apiKey: 'AIzaSyDiw2yYQKtL0vsks-tGpJ5tOn8Yw-1-bNY',
+    appId: '1:686450330676:ios:54b1b45faf53054efece61',
+    messagingSenderId: '686450330676',
+    projectId: 'nexifpi',
+    storageBucket: 'nexifpi.firebasestorage.app',
     iosBundleId: 'com.example.flutterApplication1',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDTQBgLt1rwG8vNlN1Q9iKiCF_lbhDOA7g',
-    appId: '1:256035028671:web:4e802505764a4d4a23500a',
-    messagingSenderId: '256035028671',
-    projectId: 'chatbotifpi1',
-    authDomain: 'chatbotifpi1.firebaseapp.com',
-    storageBucket: 'chatbotifpi1.firebasestorage.app',
-    measurementId: 'G-PDPY2NRLFW',
+    apiKey: 'AIzaSyDl-I27FXbuEEnS10rd1ytdUXdwWX4BBz8',
+    appId: '1:686450330676:web:1e0d8090488110c9fece61',
+    messagingSenderId: '686450330676',
+    projectId: 'nexifpi',
+    authDomain: 'nexifpi.firebaseapp.com',
+    storageBucket: 'nexifpi.firebasestorage.app',
+    measurementId: 'G-F99QV2NF7J',
   );
 }

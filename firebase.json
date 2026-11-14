@@ -1,1 +1,29 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"chatbotifpi1","appId":"1:256035028671:android:d8751055eef54e1f23500a","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"chatbotifpi1","configurations":{"android":"1:256035028671:android:d8751055eef54e1f23500a","ios":"1:256035028671:ios:d6a6b31695d3fd2a23500a","macos":"1:256035028671:ios:d6a6b31695d3fd2a23500a","web":"1:256035028671:web:11e4f8ee3b02e6fc23500a","windows":"1:256035028671:web:4e802505764a4d4a23500a"}}}}}}
+{
+  "firestore": {
+    "database": "default",
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "nexifpi",
+          "appId": "1:686450330676:android:e99914022d2984d5fece61",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "nexifpi",
+          "configurations": {
+            "android": "1:686450330676:android:e99914022d2984d5fece61",
+            "ios": "1:686450330676:ios:54b1b45faf53054efece61",
+            "macos": "1:686450330676:ios:54b1b45faf53054efece61",
+            "web": "1:686450330676:web:1d806a845bbf9d36fece61",
+            "windows": "1:686450330676:web:1e0d8090488110c9fece61"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,11 +1,11 @@
 {
-    "name": "flutter_application_1",
-    "short_name": "flutter_application_1",
+    "name": "NexIFPI",
+    "short_name": "NexIFPI",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F4F8F5",
+    "theme_color": "#176B3A",
+    "description": "Assistente virtual do IFPI.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

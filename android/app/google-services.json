@@ -1,36 +1,26 @@
 {
   "project_info": {
-    "project_number": "256035028671",
-    "project_id": "chatbotifpi1",
-    "storage_bucket": "chatbotifpi1.firebasestorage.app"
+    "project_number": "686450330676",
+    "project_id": "nexifpi",
+    "storage_bucket": "nexifpi.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:256035028671:android:d8751055eef54e1f23500a",
+        "mobilesdk_app_id": "1:686450330676:android:e99914022d2984d5fece61",
         "android_client_info": {
           "package_name": "com.example.flutter_application_1"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "256035028671-hv6m2gr0usghkf3vqpqvjtb0v1ndhcu4.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDsJl0GmYX8qZPZSX4930c45B9AHfXjKdM"
+          "current_key": "AIzaSyBmkdB_a54nCbWjy70PXKU5ZpQh9FeBgcE"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "256035028671-hv6m2gr0usghkf3vqpqvjtb0v1ndhcu4.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
