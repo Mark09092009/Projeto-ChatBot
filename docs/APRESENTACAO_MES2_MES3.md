@@ -43,14 +43,17 @@ principais operando de ponta a ponta.
 
 O **NexIFPI** é uma aplicação multiplataforma para apoiar estudantes e
 servidores na consulta de informações do Departamento de Pessoal do IFPI. O
-usuário pode conversar com o assistente, consultar perguntas frequentes e
-localizar horários acadêmicos publicados. Administradores autenticados podem
-gerenciar o conteúdo de FAQ e os metadados dos horários.
+usuário pode conversar com uma IA alimentada por informações do site oficial do
+IFPI, consultar perguntas frequentes e localizar horários acadêmicos
+publicados. No Chat, a integração com a IA é orquestrada pelo n8n.
+Administradores autenticados podem gerenciar o conteúdo de FAQ e os metadados
+dos horários.
 
 ### Módulos principais
 
-- **Chat:** interface de conversa e respostas relacionadas às informações
-  disponíveis no FAQ e aos horários cadastrados.
+- **Chat:** interface de conversa com correspondência de perguntas do FAQ,
+  busca de horários cadastrados e conversa com uma IA alimentada por
+  informações do site oficial do IFPI, com integração orquestrada pelo n8n.
 - **FAQ:** consulta por categorias e busca; respostas podem conter links
   clicáveis.
 - **Horários:** consulta e filtragem de turmas e abertura do PDF hospedado no
@@ -67,15 +70,18 @@ Estudante / Administrador
             |
             v
 Front-end Flutter (Dart; Android, iOS e Flutter Web)
+     |                         | Chat
+     v                         v
+Firebase Authentication   n8n (orquestração)
      |                         |
      v                         v
-Firebase Authentication   Cloud Firestore
-                           |          |
-                           v          v
-                     FAQ/horários   admins e regras
-                           |
-                           v
-                    Google Drive (PDFs)
+Cloud Firestore         IA com informações do
+     |                  site oficial do IFPI
+     +-- FAQ/horários
+     +-- admins e regras
+     |
+     v
+Google Drive (PDFs)
 ```
 
 - **Front-end:** Flutter e Dart, com telas, widgets reutilizáveis e tema
@@ -83,6 +89,9 @@ Firebase Authentication   Cloud Firestore
 - **Autenticação:** Firebase Authentication para a sessão do administrador.
 - **Banco de dados / back-end gerenciado:** Cloud Firestore. Os serviços Dart
   consultam as coleções e recebem atualizações por streams.
+- **Chat com IA:** o front-end encaminha as mensagens ao n8n, que orquestra a
+  chamada à IA. A IA utiliza informações do site oficial do IFPI para compor
+  as respostas.
 - **Arquivos de horários:** Google Drive. O Firestore guarda o link e os
   metadados; o aplicativo não envia os bytes do PDF ao Firebase Storage.
 - **Plataforma web:** Flutter Web. Há também um protótipo de interface em
@@ -105,7 +114,7 @@ NoSQL organizado em coleções e documentos:
 
 | Coleção | Conteúdo principal | Uso |
 |---|---|---|
-| `faq` | `pergunta`, `resposta`, `categoria`, `ordem`, `atualizadoEm` | Conteúdo consultado pelo FAQ e pelo chatbot; gerenciado pelo administrador. |
+| `faq` | `pergunta`, `resposta`, `categoria`, `ordem`, `atualizadoEm` | Conteúdo consultado pelo FAQ e pela correspondência do chatbot; gerenciado pelo administrador. |
 | `horarios` | `serie` ou `periodo`, `curso`, `sala`, `anoLetivo`, `nomeArquivo`, `url`, `atualizadoEm`, `atualizadoPor` | Metadados e link do PDF de cada turma/período. |
 | `admins` | Documento identificado pelo UID; inclui `role` e `ativo` | Verificação da autorização administrativa. A criação e manutenção do acesso são controladas fora do fluxo público do app. |
 
@@ -207,14 +216,18 @@ streams para refletir alterações recebidas do banco.
    tela ou botão não substitui essas regras.
 6. Para abrir um PDF, o aplicativo usa a URL guardada no documento e
    `url_launcher`. O Drive mantém o arquivo e sua permissão de compartilhamento.
+7. No Chat, o front-end envia a mensagem ao n8n, que orquestra a chamada à IA.
+   A IA utiliza informações do site oficial do IFPI, e o retorno é apresentado
+   na conversa.
 
 ### Evolução das funcionalidades dinâmicas
 
 - Conteúdo de FAQ e horários deixa de ser apenas estático na interface e passa
   a vir das coleções do Firestore.
 - Os streams atualizam as listas quando os dados mudam no banco.
-- O chatbot tenta relacionar a pergunta a entradas do FAQ e reconhece consultas
-  de horário com informações de turma, série/período e sala.
+- O Chat combina a correspondência de perguntas do FAQ e o reconhecimento de
+  consultas de horário com a conversa com uma IA integrada via n8n, que utiliza
+  informações do site oficial do IFPI.
 - O administrador pode manter o conteúdo sem alterar o código do aplicativo,
   desde que esteja autenticado, autorizado pelas regras e conectado.
 
@@ -250,7 +263,8 @@ ambiente e resultado].
 - Edição de horários e confirmação antes de substituir ou excluir registros,
   conforme o fluxo do painel.
 - Abertura do PDF pelo link HTTPS.
-- Chatbot com correspondência de perguntas do FAQ e busca de horários.
+- Chat com correspondência de perguntas do FAQ, busca de horários e conversa
+  com uma IA que utiliza informações do site oficial do IFPI, via n8n.
 - Regras de segurança do Firestore para separar leitura pública de escrita
   administrativa.
 - Testes automatizados focados em parsing, períodos, links e comportamento de
@@ -262,8 +276,9 @@ ambiente e resultado].
    tocar em um link.
 2. **Estudante — horário:** filtrar uma turma, abrir o PDF hospedado no Drive e
    retornar ao sistema.
-3. **Estudante — chat:** enviar uma pergunta compatível com o FAQ ou pedir um
-   horário disponível.
+3. **Estudante — chat:** conversar com a IA pelo chat, cuja integração é
+   orquestrada pelo n8n e cujas respostas utilizam informações do site oficial
+   do IFPI; também é possível consultar FAQ e horários pelo fluxo disponível.
 4. **Administrador — FAQ:** autenticar, criar ou editar uma pergunta e conferir
    sua exibição na área pública.
 5. **Administrador — horário:** autenticar, cadastrar ou editar os metadados e
@@ -347,6 +362,8 @@ está planejada e ainda não foi realizada.”**
 - Aplicação Flutter com versão web.
 - Telas de chat, FAQ, horários, login e painel administrativo.
 - Integração de código com Firebase Authentication e Cloud Firestore.
+- Chat integrado ao n8n para conversar com uma IA que utiliza informações do
+  site oficial do IFPI.
 - Leitura dinâmica das coleções e regras de acesso no Firestore.
 - Cadastro/edição dos metadados de horários e manutenção do FAQ pelo painel.
 - Links para PDFs no Google Drive.
@@ -421,6 +438,8 @@ prazo para cada item].
       pessoais, credenciais ou segredos.
 - [ ] Explicar como o front-end Flutter conversa com Firebase Authentication e
       Cloud Firestore.
+- [ ] Explicar o fluxo do Chat: front-end, n8n e IA com informações do site
+      oficial do IFPI.
 - [ ] Demonstrar funcionalidades dinâmicas com dados do banco.
 - [ ] Explicar permissões: leitura pública do conteúdo e escrita administrativa.
 - [ ] Demonstrar que PDFs ficam no Google Drive e que o Firestore guarda links
@@ -460,10 +479,10 @@ prazo para cada item].
 | 1. Capa | NexIFPI, equipe, disciplina, professor e data | Apresentar o grupo e o tema. |
 | 2. Contexto e problema | Necessidade atendida e usuários | Explicar que informações acadêmicas e administrativas precisam ser fáceis de consultar. Use dados reais do projeto; não invente estatísticas. |
 | 3. Objetivo e evolução | Consolidação dos Meses 2 e 3; 30% → meta ≥70% | Explicar o que foi planejado, o que foi concluído e como o percentual foi calculado. |
-| 4. Visão geral e arquitetura | Diagrama Flutter, Firebase Auth, Firestore e Drive | Diferenciar front-end, serviços gerenciados e hospedagem dos PDFs. |
+| 4. Visão geral e arquitetura | Diagrama Flutter, Firebase Auth, Firestore, n8n, IA e Drive | Diferenciar front-end, serviços gerenciados, orquestração do Chat e hospedagem dos PDFs. |
 | 5. Banco de dados | Modelo conceitual, coleções e documentos | Mostrar a proposta relacional como documentação e as coleções Firestore como banco atualmente integrado. |
 | 6. Interface inicial e evolução | Protótipo HTML/CSS e telas atuais Flutter | Comparar a concepção visual inicial com as telas implementadas. |
-| 7. Funcionalidades do estudante | Chat, FAQ, busca de horários e abertura de PDF | Executar ou mostrar capturas dos fluxos públicos. |
+| 7. Funcionalidades do estudante | Chat com IA via n8n, FAQ, busca de horários e abertura de PDF | Executar ou mostrar capturas dos fluxos públicos, destacando o uso de informações do site oficial do IFPI pela IA. |
 | 8. Administração e segurança | Login, painel, edição e regras | Demonstrar com conta de teste; nunca revelar senha. Se não houver conta, usar vídeo ou capturas e declarar a limitação. |
 | 9. Integração dinâmica | Consulta ao Firestore e atualização de listas | Mostrar dados reais não sensíveis e explicar o fluxo de atualização. |
 | 10. Testes e validação | Análise, testes automatizados, build e testes manuais | Mostrar comandos/resultados e separar claramente evidência técnica de validação com usuários. |
@@ -473,11 +492,13 @@ prazo para cada item].
 ### Orientação para demonstração ao vivo
 
 1. Abrir o site já carregado e mostrar a página inicial.
-2. Consultar uma resposta do FAQ e abrir um link.
-3. Filtrar um horário e abrir o PDF em uma nova aba ou visualizador.
-4. Se houver conta admin preparada, entrar, editar um registro de teste e mostrar
+2. No Chat, enviar uma mensagem e demonstrar a resposta da IA baseada em
+   informações do site oficial do IFPI, via n8n.
+3. Consultar uma resposta do FAQ e abrir um link.
+4. Filtrar um horário e abrir o PDF em uma nova aba ou visualizador.
+5. Se houver conta admin preparada, entrar, editar um registro de teste e mostrar
    a atualização da lista.
-5. Voltar à visão geral e apresentar os testes e pendências.
+6. Voltar à visão geral e apresentar os testes e pendências.
 
 Use apenas registros de demonstração aprovados e evite operações irreversíveis
 em dados reais. Para a demonstração administrativa, prepare um registro
