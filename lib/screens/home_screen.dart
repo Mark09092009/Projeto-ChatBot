@@ -80,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
     _scrollToBottom();
 
-    final apiResponseFuture = _sendToN8n(text);
+    final apiResponseFuture = _sendToAssistent(text);
     final scheduleFuture = _findSchedule(text);
     final faqAnswer = _faqService.matchQuestion(_suggestions, text);
     final apiResponse = await apiResponseFuture;
@@ -150,38 +150,38 @@ class _HomeScreenState extends State<HomeScreen> {
     return _horariosService.findForQuestion(question);
   }
 
-  Future<String> _sendToN8n(String message) async {
-    final url = Uri.parse(
-      'http://localhost:5678/webhook-test/f72e439c-e5ab-45cd-8aa5-5b3a3da9071f',
-    );
+  Future<String> _sendToAssistent(String message) async {
+    final url = Uri.parse('https://vercelapis-xi.vercel.app/api/gerar');
+
     try {
       final response = await http.post(
         url,
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json',
+          // !!! Restringir as requisições no api/index.py do Vercel para o domínio do projeto quando for hospedado:
+          'x-api-secret': 'NEXifpi_20_Pro', 
+        },
         body: jsonEncode({
-          'mensagem': message,
-          'usuarioId': '12345',
-          'timestamp': DateTime.now().toIso8601String(),
+          'prompt': message,
+          // Se quiser enviar histórico no futuro, adicione 'historico': [...] aqui
         }),
       );
+
+      final bodyUtf8 = utf8.decode(response.bodyBytes);
+
       if (response.statusCode != 200) {
+        debugPrint('Erro API (${response.statusCode}): $bodyUtf8');
         return 'Erro na requisição ao servidor (${response.statusCode}).';
       }
 
-      try {
-        final decoded = jsonDecode(response.body);
-        if (decoded is Map && decoded.containsKey('resposta')) {
-          return decoded['resposta'].toString();
-        }
-        if (decoded is Map && decoded.containsKey('output')) {
-          return decoded['output'].toString();
-        }
-      } on FormatException {
-        return response.body;
+      final decoded = jsonDecode(bodyUtf8);
+      if (decoded is Map && decoded.containsKey('resposta')) {
+        return decoded['resposta'].toString();
       }
-      return response.body;
+
+      return bodyUtf8;
     } catch (error) {
-      debugPrint('Erro de conexão com o n8n: $error');
+      debugPrint('Erro de conexão com o servidor: $error');
       return 'Não foi possível conectar ao assistente inteligente.';
     }
   }
